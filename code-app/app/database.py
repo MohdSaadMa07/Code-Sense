@@ -6,7 +6,9 @@ from pathlib import Path
 DATABASE_URL = os.getenv("DATABASE_URL")
 if DATABASE_URL:
     if DATABASE_URL.startswith("postgres://"):
-        DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql://", 1)
+        DATABASE_URL = "postgresql://" + DATABASE_URL.split("://", 1)[1]
+    if DATABASE_URL.startswith("postgresql"):
+        DATABASE_URL = "postgresql+psycopg2://" + DATABASE_URL.split("://", 1)[1]
     engine = create_engine(DATABASE_URL)
 else:
     DATA_DIR = Path(__file__).resolve().parent / "data"
