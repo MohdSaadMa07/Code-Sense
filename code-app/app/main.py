@@ -12,8 +12,16 @@ from fastapi.responses import JSONResponse
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 APP_DIR = Path(__file__).resolve().parent
-load_dotenv(PROJECT_ROOT / ".env")
-load_dotenv(APP_DIR / ".env", override=True)
+
+env_file = os.getenv("ENV_FILE")
+env_path = Path(env_file) if env_file else None
+if env_path is None:
+    for candidate in (PROJECT_ROOT / ".env", APP_DIR / ".env"):
+        if candidate.is_file():
+            env_path = candidate
+            break
+if env_path and env_path.is_file():
+    load_dotenv(env_path, override=False)
 
 from app.routes.ingest import router as ingest_router
 from app.routes.query import router as query_router
